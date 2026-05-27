@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gasto Público en Salud y Migración · Zonas de Frontera Colombiana | ESAP</title>
+<meta name="description" content="Dashboard interactivo de macroeconomía – ESAP. Análisis del gasto en salud y migración en zonas de frontera colombiana, 2018–2024.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --dnp-dark: #0B1F3A;
+  --dnp-navy: #0E2D5C;
+  --dnp-blue: #1A4E8C;
+  --dnp-mid: #2C6FC1;
+  --dnp-light: #4B9FE8;
+  --dnp-sky: #AAD4F6;
+  --gold: #C8943A;
+  --gold-lt: #F0C87A;
+  --red: #C0392B;
+  --red-lt: #FDECEA;
+  --green: #1A7A50;
+  --green-lt: #E4F5EC;
+  --amber: #B7600A;
+  --amber-lt: #FFF0DC;
+  --purple: #7F77DD;
+  --purple-lt: #EEEBFB;
+  --bg: #F0F4FA;
+  --card: #FFFFFF;
+  --border: #D6DFF0;
+  --text1: #0B1F3A;
+  --text2: #3D5A80;
+  --text3: #7A8FAD;
+  --sidebar-w: 240px;
+  --shadow-sm: 0 1px 3px rgba(11,31,58,.06);
+  --shadow-md: 0 4px 12px rgba(11,31,58,.08);
+  --shadow-lg: 0 8px 28px rgba(11,31,58,.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text1);
+  display: flex;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── SIDEBAR ─── */
+#sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, var(--dnp-dark) 0%, #081730 100%);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.1) transparent;
+  transition: transform .3s ease;
+}
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+
+.sb-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sb-logo .dnp-badge {
+  background: var(--gold);
+  color: var(--dnp-dark);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: .04em;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.sb-logo h2 {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sb-logo p {
+  color: var(--dnp-sky);
+  font-size: 10px;
+  margin-top: 4px;
+  opacity: .75;
+  line-height: 1.4;
+}
+
+.sb-section { padding: 10px 0 4px; }
+.sb-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.3);
+  text-transform: uppercase;
+  padding: 0 20px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255,255,255,.55);
+  border-left: 3px solid transparent;
+  transition: all .2s;
+  user-select: none;
+}
+.nav-item:hover { color: rgba(255,255,255,.95); background: rgba(255,255,255,.05); }
+.nav-item.active { color: #fff; background: rgba(255,255,255,.08); border-left-color: var(--gold); font-weight: 500; }
+.nav-item .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  flex-shrink: 0;
+  transition: all .2s;
+}
+.nav-item.active .dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+.sb-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-size: 10px;
+  color: rgba(255,255,255,.4);
+  line-height: 1.6;
+}
+.sb-footer strong { color: rgba(255,255,255,.7); font-weight: 600; }
+
+/* ─── HAMBURGER (mobile) ─── */
+.menu-toggle {
+  display: none;
+  position: fixed;
+  top: 14px; left: 14px;
+  z-index: 110;
+  background: var(--dnp-dark);
+  color: #fff;
+  border: none;
+  width: 42px; height: 42px;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+/* ─── MAIN ─── */
+#main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  background: var(--dnp-navy);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.topbar-title { color: #fff; font-size: 14px; font-weight: 500; }
+.topbar-meta { color: var(--dnp-sky); font-size: 11px; margin-top: 2px; opacity: .8; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.period-badge {
+  background: rgba(200,148,58,.18);
+  border: 1px solid rgba(200,148,58,.35);
+  color: var(--gold-lt);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+/* ─── SECTIONS ─── */
+.section { display: none; padding: 24px 28px 60px; animation: fadeIn .4s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header { margin-bottom: 22px; }
+.section-header .eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.section-header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--dnp-dark);
+  line-height: 1.2;
+}
+.section-header p {
+  color: var(--text2);
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+/* ─── KPI GRID ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border-top: 3px solid var(--dnp-mid);
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  background: rgba(44,111,193,.05);
+}
+.kpi-card.gold { border-top-color: var(--gold); }
+.kpi-card.gold::after { background: rgba(200,148,58,.07); }
+.kpi-card.red { border-top-color: var(--red); }
+.kpi-card.red::after { background: rgba(192,57,43,.06); }
+.kpi-card.green { border-top-color: var(--green); }
+.kpi-card.green::after { background: rgba(26,122,80,.06); }
+.kpi-card.amber { border-top-color: var(--amber); }
+.kpi-card.amber::after { background: rgba(183,96,10,.06); }
+.kpi-card.purple { border-top-color: var(--purple); }
+.kpi-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; line-height: 1.3; font-weight: 500; }
+.kpi-value { font-size: 26px; font-weight: 700; color: var(--dnp-dark); line-height: 1; }
+.kpi-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.kpi-trend { font-size: 11px; font-weight: 600; margin-top: 4px; }
+.kpi-trend.up { color: var(--red); }
+.kpi-trend.down { color: var(--green); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text1);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+.card-subtitle {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: -10px;
+  margin-bottom: 12px;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+@media (max-width: 1100px) {
+  .three-col { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  #sidebar { transform: translateX(-100%); width: 260px; }
+  #sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  #main { margin-left: 0; }
+  .menu-toggle { display: block; }
+  .topbar { padding-left: 70px; }
+  .section { padding: 18px 16px 60px; }
+  .section-header h1 { font-size: 22px; }
+  .hero h1 { font-size: 22px !important; }
+}
+
+/* ─── TABLE ─── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  background: var(--dnp-dark);
+  color: #fff;
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+.data-table th:first-child { border-radius: 6px 0 0 0; }
+.data-table th:last-child { border-radius: 0 6px 0 0; }
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(44,111,193,.04); }
+.data-table td strong { color: var(--text1); }
+.table-wrap { overflow-x: auto; }
+
+/* ─── BADGE ─── */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.b-danger { background: var(--red-lt); color: var(--red); }
+.b-warn { background: var(--amber-lt); color: var(--amber); }
+.b-ok { background: var(--green-lt); color: var(--green); }
+.b-info { background: #EAF2FC; color: var(--dnp-blue); }
+.b-purple { background: var(--purple-lt); color: var(--purple); }
+
+/* ─── BAR CHART ROWS ─── */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-lbl { width: 150px; font-size: 11px; color: var(--text2); text-align: right; flex-shrink: 0; }
+.bar-track { flex: 1; background: var(--border); border-radius: 4px; height: 16px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(.25,.46,.45,.94); position: relative; }
+.bar-fill::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,.15), transparent);
+}
+.bar-val { width: 60px; font-size: 11px; color: var(--text3); font-weight: 600; }
+
+/* ─── HIGHLIGHT BOX ─── */
+.hl-box {
+  background: linear-gradient(135deg, #FFF8EA 0%, #FFFCF5 100%);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  font-size: 12.5px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.hl-box strong { color: var(--dnp-dark); }
+.hl-box.blue { background: linear-gradient(135deg, #EAF2FC 0%, #F5F9FF 100%); border-left-color: var(--dnp-blue); }
+.hl-box.green { background: linear-gradient(135deg, var(--green-lt) 0%, #F2FAF6 100%); border-left-color: var(--green); }
+.hl-box.red { background: linear-gradient(135deg, var(--red-lt) 0%, #FEF7F6 100%); border-left-color: var(--red); }
+
+/* ─── DEPT CARDS ─── */
+.dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.dept-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all .25s;
+  border-left: 4px solid var(--dnp-mid);
+  position: relative;
+}
+.dept-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+.dept-card.selected { border-left-color: var(--gold); background: #FFFDF7; box-shadow: 0 0 0 2px rgba(200,148,58,.25); }
+.dept-name { font-size: 14px; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+.dept-loc { font-size: 11px; color: var(--text3); margin-bottom: 12px; }
+.dept-stat { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
+.stat-item { text-align: center; flex: 1; }
+.stat-v { font-size: 17px; font-weight: 700; color: var(--dnp-dark); }
+.stat-l { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* ─── ACTOR CARDS ─── */
+.actor-grid { display: grid; gap: 10px; }
+.actor-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--dnp-mid);
+  transition: transform .2s;
+}
+.actor-card:hover { transform: translateX(4px); }
+.actor-card.m { border-left-color: var(--red); }
+.actor-card.e { border-left-color: var(--green); }
+.actor-card.g { border-left-color: var(--gold); }
+.actor-card.i { border-left-color: var(--purple); }
+.actor-card.u { border-left-color: var(--dnp-light); }
+.actor-title { font-size: 13px; font-weight: 600; color: var(--text1); }
+.actor-impact { font-size: 11px; color: var(--dnp-mid); margin: 4px 0 6px; font-weight: 600; }
+.actor-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* ─── POLICY COMPONENTS ─── */
+.comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.comp-card {
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s;
+}
+.comp-card:hover { transform: translateY(-3px); }
+.comp-card.c1 { background: #EAF2FC; border: 1px solid #B5D4F4; }
+.comp-card.c2 { background: var(--green-lt); border: 1px solid #A3D9BE; }
+.comp-card.c3 { background: var(--amber-lt); border: 1px solid #F5CC88; }
+.comp-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 42px;
+  opacity: .18;
+  position: absolute;
+  top: 6px; right: 18px;
+  line-height: 1;
+}
+.c1 .comp-num { color: var(--dnp-blue); }
+.c2 .comp-num { color: var(--green); }
+.c3 .comp-num { color: var(--amber); }
+.comp-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.c1 .comp-tag { color: var(--dnp-blue); }
+.c2 .comp-tag { color: var(--green); }
+.c3 .comp-tag { color: var(--amber); }
+.comp-title { font-size: 14px; font-weight: 600; color: var(--text1); margin-bottom: 6px; }
+.comp-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+.comp-highlight {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.c1 .comp-highlight { background: rgba(26,78,140,.12); color: var(--dnp-navy); }
+.c2 .comp-highlight { background: rgba(26,122,80,.12); color: var(--green); }
+.c3 .comp-highlight { background: rgba(183,96,10,.12); color: var(--amber); }
+
+/* ─── TIMELINE ─── */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 10px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--dnp-mid), var(--gold));
+}
+.tl-item { margin-bottom: 20px; position: relative; }
+.tl-dot {
+  position: absolute;
+  left: -26px; top: 4px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--dnp-mid);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 2px var(--dnp-mid);
+}
+.tl-item.gold .tl-dot { background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.tl-item.green .tl-dot { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.tl-title { font-size: 13px; font-weight: 600; color: var(--text1); }
+.tl-body { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.55; }
+
+/* ─── TABS ─── */
+.tab-row { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all .2s;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: inherit;
+}
+.tab-btn:hover { color: var(--dnp-blue); }
+.tab-btn.active { color: var(--dnp-blue); border-bottom-color: var(--dnp-blue); font-weight: 600; }
+.tab-pane { display: none; animation: fadeIn .3s ease; }
+.tab-pane.active { display: block; }
+
+/* ─── HERO SECTION ─── */
+.hero {
+  background: linear-gradient(135deg, var(--dnp-dark) 0%, var(--dnp-navy) 50%, #1A3A6C 100%);
+  border-radius: 16px;
+  padding: 34px 36px 30px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  background: rgba(200,148,58,.1);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -50px; left: 45%;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(75,159,232,.08);
+}
+.hero-eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; position: relative; z-index: 1; }
+.hero h1 { font-family: 'DM Serif Display', serif; font-size: 32px; color: #fff; line-height: 1.15; margin-bottom: 14px; position: relative; z-index: 1; }
+.hero p { font-size: 13.5px; color: rgba(255,255,255,.72); line-height: 1.65; max-width: 620px; position: relative; z-index: 1; }
+.hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; position: relative; z-index: 1; }
+.hero-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.85); font-size: 11px; padding: 5px 13px; border-radius: 20px; backdrop-filter: blur(8px); }
+
+/* ─── TEAM CARD ─── */
+.team-card {
+  background: linear-gradient(135deg, #FFFDF7 0%, #FFFFFF 100%);
+  border: 1px solid var(--gold-lt);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.team-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  transition: transform .2s;
+}
+.team-member:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.team-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dnp-mid), var(--dnp-blue));
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.team-member:nth-child(2n) .team-avatar { background: linear-gradient(135deg, var(--gold), var(--amber)); }
+.team-member:nth-child(3n) .team-avatar { background: linear-gradient(135deg, var(--green), #146642); }
+.team-member:nth-child(5n) .team-avatar { background: linear-gradient(135deg, var(--purple), #5d549c); }
+.team-name { font-size: 12px; font-weight: 600; color: var(--text1); line-height: 1.3; }
+.team-role { font-size: 10px; color: var(--text3); }
+
+/* ─── FLOW VISUAL ─── */
+.flow-box {
+  display: flex;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: center;
+  padding: 14px 0;
+  scrollbar-width: thin;
+}
+.flow-node {
+  background: #EAF2FC;
+  border: 1px solid #B5D4F4;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dnp-navy);
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.flow-node.red-n { background: var(--red-lt); border-color: #F5A8A8; color: var(--red); }
+.flow-node.gold-n { background: var(--amber-lt); border-color: #F5CC88; color: var(--amber); }
+.flow-node.green-n { background: var(--green-lt); border-color: #A3D9BE; color: var(--green); }
+.flow-arrow { font-size: 20px; color: var(--text3); padding: 0 8px; flex-shrink: 0; }
+
+.chart-wrap { position: relative; width: 100%; }
+
+/* ─── FILTERS / CONTROLS ─── */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.filter-chip {
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #F0F4FA;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+  color: var(--text2);
+  font-family: inherit;
+}
+.filter-chip:hover { background: #E4EBF5; }
+.filter-chip.active {
+  background: var(--dnp-blue);
+  border-color: var(--dnp-blue);
+  color: #fff;
+}
+
+/* ─── INTERACTIVE SIMULATOR ─── */
+.sim-box {
+  background: linear-gradient(135deg, #F5F9FF 0%, #FFFFFF 100%);
+  border: 1px solid var(--dnp-sky);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.sim-control { margin-bottom: 16px; }
+.sim-control label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text1);
+  margin-bottom: 8px;
+}
+.sim-control label span:last-child { color: var(--dnp-blue); font-size: 13px; }
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 4px;
+  outline: none;
+}
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--dnp-blue);
+  cursor: pointer;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.sim-slider::-moz-range-thumb {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--dnp-blue);
+  cursor: pointer;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.sim-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.sim-result {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.sim-result-label { font-size: 10px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.sim-result-value { font-size: 18px; font-weight: 700; color: var(--dnp-dark); }
+.sim-result-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* ─── DAX CODE ─── */
+.code-block {
+  background: #0B1F3A;
+  color: #AAD4F6;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 10px 0;
+  border-left: 3px solid var(--gold);
+}
+.code-block .kw { color: var(--gold-lt); font-weight: 600; }
+.code-block .var { color: #79D9F2; }
+.code-block .str { color: #B8E994; }
+
+/* ─── SOURCES LIST ─── */
+.src-list { display: grid; gap: 8px; margin-top: 12px; }
+.src-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text2);
+  font-size: 12px;
+  transition: all .2s;
+}
+.src-link:hover { border-color: var(--dnp-mid); background: #F5F9FF; color: var(--dnp-blue); transform: translateX(3px); }
+.src-link .src-icon {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: var(--dnp-blue);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ─── INFOGRAPHIC GRID ─── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.info-cell {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.info-icon {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--dnp-sky);
+  color: var(--dnp-navy);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  margin: 0 auto 8px;
+  font-size: 16px;
+}
+.info-val { font-size: 22px; font-weight: 700; color: var(--dnp-dark); line-height: 1; }
+.info-lbl { font-size: 11px; color: var(--text3); margin-top: 6px; line-height: 1.4; }
+
+/* ─── PRINT ─── */
+@media print {
+  #sidebar, .topbar, .menu-toggle { display: none !important; }
+  #main { margin-left: 0; }
+  .section { display: block !important; page-break-after: always; }
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<nav id="sidebar" role="navigation" aria-label="Menú principal">
+  <div class="sb-logo">
+    <div class="dnp-badge">ESAP · MACROECONOMÍA 2025</div>
+    <h2>Gasto Público en Salud<br>y Migración Fronteriza</h2>
+    <p>Período de análisis: 2018–2024</p>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Presentación</div>
+    <div class="nav-item active" onclick="showSection('inicio', this)"><div class="dot"></div> Portada y Equipo</div>
+    <div class="nav-item" onclick="showSection('contexto', this)"><div class="dot"></div> Contexto y Marco</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Diagnóstico</div>
+    <div class="nav-item" onclick="showSection('macro', this)"><div class="dot"></div> Diagnóstico Macro</div>
+    <div class="nav-item" onclick="showSection('departamentos', this)"><div class="dot"></div> Departamentos</div>
+    <div class="nav-item" onclick="showSection('eps', this)"><div class="dot"></div> EPS y UPC</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Análisis</div>
+    <div class="nav-item" onclick="showSection('actores', this)"><div class="dot"></div> Actores y Efectos</div>
+    <div class="nav-item" onclick="showSection('crowding', this)"><div class="dot"></div> Crowding-Out Fiscal</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Propuesta</div>
+    <div class="nav-item" onclick="showSection('politica', this)"><div class="dot"></div> Política FCSF</div>
+    <div class="nav-item" onclick="showSection('simulador', this)"><div class="dot"></div> Simulador FCSF</div>
+    <div class="nav-item" onclick="showSection('efectos', this)"><div class="dot"></div> Efectos Esperados</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Anexos</div>
+    <div class="nav-item" onclick="showSection('dax', this)"><div class="dot"></div> Medidas DAX</div>
+    <div class="nav-item" onclick="showSection('fuentes', this)"><div class="dot"></div> Fuentes y Referencias</div>
+  </div>
+
+  <div class="sb-footer">
+    <strong>ESAP – Bogotá</strong><br>
+    Escuela Superior de<br>
+    Administración Pública<br>
+    Macroeconomía · 2025
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+<div id="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Portada y Equipo</div>
+      <div class="topbar-meta">Análisis macroeconómico · Política pública sectorial</div>
+    </div>
+    <div class="topbar-right">
+      <div class="period-badge">2018 – 2024</div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ SECCIÓN 1: INICIO ═══════════════ -->
+  <section id="sec-inicio" class="section active">
+    <div class="hero">
+      <div class="hero-eyebrow">Trabajo Académico · Macroeconomía · ESAP Bogotá 2025</div>
+      <h1>Gasto Público en Salud<br>y Migración en Zonas de<br>Frontera Colombiana</h1>
+      <p>Análisis macroeconómico del incremento del gasto público en salud derivado de la atención a población migrante en Norte de Santander, La Guajira, Arauca y Antioquia durante el período 2018–2024, con propuesta de intervención de política económica de carácter fiscal, regulatorio y de cooperación internacional.</p>
+      <div class="hero-pills">
+        <span class="hero-pill">2,87 M migrantes venezolanos</span>
+        <span class="hero-pill">Urgencias +340% (2019–2023)</span>
+        <span class="hero-pill">82% con estatus regularizado</span>
+        <span class="hero-pill">4 departamentos priorizados</span>
+        <span class="hero-pill">Propuesta: Fondo FCSF</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-title">👥 Equipo de Trabajo · Grupo de Investigación</div>
+      <div class="team-grid">
+        <div class="team-member">
+          <div class="team-avatar">DB</div>
+          <div>
+            <div class="team-name">Diana Carolina Benítez</div>
+            <div class="team-role">Integrante</div>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="team-avatar">GB</div>
+          <div>
+            <div class="team-name">Guillermo Andrés Bartolo</div>
+            <div class="team-role">Integrante</div>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="team-avatar">LM</div>
+          <div>
+            <div class="team-name">Luis Fernando Martínez</div>
+            <div class="team-role">Integrante</div>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="team-avatar">LG</div>
+          <div>
+            <div class="team-name">Lina Marcela Grueso</div>
+            <div class="team-role">Integrante</div>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="team-avatar">YM</div>
+          <div>
+            <div class="team-name">Yenny Mendoza Asencio</div>
+            <div class="team-role">Integrante</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Gasto en salud / PIB</div>
+        <div class="kpi-value">7,2%</div>
+        <div class="kpi-sub">Total Colombia (público + privado)</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Recursos ADRES 2022</div>
+        <div class="kpi-value">$48 B</div>
+        <div class="kpi-sub">Billones de pesos COP</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Urgencias migrantes</div>
+        <div class="kpi-value">+340%</div>
+        <div class="kpi-sub">Crecimiento 2019–2023</div>
+        <div class="kpi-trend up">▲ Crítico</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Costo por evento urgencias</div>
+        <div class="kpi-value">$420K</div>
+        <div class="kpi-sub">COP precios 2023</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Migrantes con PPT</div>
+        <div class="kpi-value">1,2 M</div>
+        <div class="kpi-sub">Elegibles afiliación temporal</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧭 Cómo navegar este dashboard</div>
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.7;">
+        Este dashboard interactivo replica la lógica de un tablero <strong>Power BI</strong>. Use el menú lateral izquierdo para navegar entre las 11 secciones. Cada sección incluye <strong>gráficos interactivos</strong>, <strong>tarjetas KPI</strong>, <strong>filtros</strong> y <strong>simuladores</strong>. La sección <em>"Simulador FCSF"</em> permite ajustar parámetros de la política propuesta y observar sus efectos en tiempo real. Las medidas <strong>DAX</strong> documentadas en la sección final son las que alimentarían un dashboard real de Power BI con datos de SISPRO, ADRES, DANE y CHIP.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 2: CONTEXTO ═══════════════ -->
+  <section id="sec-contexto" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Contexto Histórico y Marco Normativo</div>
+      <h1>La mayor crisis migratoria en la historia de Colombia</h1>
+      <p>Desde 2015, Colombia recibe el mayor flujo migratorio de su historia. La presión sobre el sistema de salud en zonas de frontera supera la capacidad de respuesta de los mecanismos actuales del SGSSS.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Flujo migratorio Venezuela → Colombia</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px;">
+          Colombia alberga <strong>2,87 millones de migrantes venezolanos</strong> al cierre de 2023, el mayor flujo de su historia. El <strong>82%</strong> cuenta con estatus migratorio regularizado bajo el Permiso por Protección Temporal (PPT). El 62% se concentra en cinco departamentos.
+        </p>
+        <div style="margin-top:10px;">
+          <div class="bar-row"><div class="bar-lbl">Bogotá D.C.</div><div class="bar-track"><div class="bar-fill" style="width:85%;background:#1A4E8C;"></div></div><div class="bar-val">Muy alta</div></div>
+          <div class="bar-row"><div class="bar-lbl">Norte de Santander</div><div class="bar-track"><div class="bar-fill" style="width:75%;background:#2C6FC1;"></div></div><div class="bar-val">Alta</div></div>
+          <div class="bar-row"><div class="bar-lbl">La Guajira</div><div class="bar-track"><div class="bar-fill" style="width:68%;background:#C0392B;"></div></div><div class="bar-val">Alta</div></div>
+          <div class="bar-row"><div class="bar-lbl">Antioquia</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:#B7600A;"></div></div><div class="bar-val">Media</div></div>
+          <div class="bar-row"><div class="bar-lbl">Atlántico</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:#1A7A50;"></div></div><div class="bar-val">Media</div></div>
+          <div class="bar-row"><div class="bar-lbl">Arauca</div><div class="bar-track"><div class="bar-fill" style="width:35%;background:#7F77DD;"></div></div><div class="bar-val">Moderada</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:10px;">Fuente: Migración Colombia (2023). Concentración relativa.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Marco Constitucional y Normativo</div>
+        <div class="hl-box">
+          <strong>Art. 49 C.P.</strong> — El derecho a la atención de urgencias aplica para toda persona en territorio colombiano, <em>independientemente</em> de su condición migratoria.
+        </div>
+        <div class="hl-box blue">
+          <strong>PPT (2021)</strong> — Permiso por Protección Temporal para venezolanos. La <strong>informalidad del 73%</strong> entre migrantes limita acceso al régimen contributivo.
+        </div>
+        <div class="card-title" style="margin-top:18px;">Instrumentos normativos clave</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Norma</th><th>Contenido relevante</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Art. 49 C.P.</strong></td><td>Atención urgencias sin restricción migratoria</td></tr>
+              <tr><td><strong>Ley 100/1993</strong></td><td>SGSSS – regímenes contributivo y subsidiado</td></tr>
+              <tr><td><strong>Ley 358/1997</strong></td><td>Ley de Semáforos – límites de deuda territorial</td></tr>
+              <tr><td><strong>Decreto 780/2016</strong></td><td>Único Reglamentario del sector salud</td></tr>
+              <tr><td><strong>ETPMV (2021)</strong></td><td>Estatuto Temporal de Protección – PPT</td></tr>
+              <tr><td><strong>Ley 2155/2021</strong></td><td>Regla fiscal con flexibilidad humanitaria</td></tr>
+              <tr><td><strong>Decreto 489/2024</strong></td><td>Giro directo a IPS para EPS en vigilancia</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Línea de tiempo de la crisis migratoria 2015–2024</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2015 · Inicio del éxodo masivo</div>
+          <div class="tl-body">Crisis humanitaria en Venezuela detona el inicio del mayor flujo migratorio en la historia de Colombia.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2017 · Permiso Especial de Permanencia (PEP)</div>
+          <div class="tl-body">Primer instrumento de regularización masiva. Acceso parcial a salud, educación y trabajo formal.</div>
+        </div>
+        <div class="tl-item gold">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2021 · Estatuto Temporal de Protección (ETPMV) y PPT</div>
+          <div class="tl-body">Avance histórico: el PPT regulariza hasta 10 años la permanencia de migrantes venezolanos. Hito de política pública reconocido internacionalmente.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2022 · Cartera vencida supera $180.000 millones</div>
+          <div class="tl-body">El Hospital Erasmo Meoz (Cúcuta) reporta ocupación al 114%. Norte de Santander presenta cartera vencida del 34,2%.</div>
+        </div>
+        <div class="tl-item gold">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2024 · Decreto 489 – Giro directo a IPS</div>
+          <div class="tl-body">Para EPS en vigilancia especial. Mecanismo de protección al flujo de caja hospitalario.</div>
+        </div>
+        <div class="tl-item green">
+          <div class="tl-dot"></div>
+          <div class="tl-title">2025 · Propuesta FCSF (este trabajo)</div>
+          <div class="tl-body">Fondo de Compensación Fiscal Sanitaria para Zonas de Frontera. Mecanismo de financiación complementaria al SGP.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 3: DIAGNÓSTICO MACRO ═══════════════ -->
+  <section id="sec-macro" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Diagnóstico Macroeconómico</div>
+      <h1>Cinco dimensiones de presión fiscal</h1>
+      <p>El diagnóstico parte de cinco dimensiones cuantitativas interrelacionadas: gasto en salud, desempleo en zonas de frontera, pobreza, deuda territorial e inflación sectorial.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.1 Gasto Público en Salud por Departamento de Frontera (2023)</div>
+      <div class="card-subtitle">Indicadores combinados de presión sanitaria territorial</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Departamento</th><th>Gasto salud/hab (COP 2023)</th><th>% urgencias migrantes</th><th>Cartera vencida (%)</th><th>Criticidad</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Norte de Santander</strong></td><td>$842.300</td><td>18,4%</td><td>34,2%</td><td><span class="badge b-danger">Alta</span></td></tr>
+            <tr><td><strong>La Guajira</strong></td><td>$611.200</td><td>22,1%</td><td>41,7%</td><td><span class="badge b-danger">Crítica</span></td></tr>
+            <tr><td><strong>Arauca</strong></td><td>$534.600</td><td>15,9%</td><td>29,8%</td><td><span class="badge b-warn">Media</span></td></tr>
+            <tr><td><strong>Antioquia</strong></td><td>$978.000</td><td>9,6%</td><td>18,3%</td><td><span class="badge b-ok">Baja-moderada</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px;">Fuente: ADRES / Min. Salud. Estimaciones RIPS cruzadas con Migración Colombia.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">1.2 Desempleo en ciudades clave (2023)</div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartDesempleo"></canvas></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: DANE – GEIH 2023. Línea de referencia: tasa nacional 10,2%</div>
+      </div>
+      <div class="card">
+        <div class="card-title">1.3 Pobreza Multidimensional (IPM) 2023–2024</div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartPobreza"></canvas></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: DANE – ECV. Referencia nacional 2024: 11,5%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.4 Deuda Pública Territorial – Ley de Semáforos (Ley 358/1997)</div>
+      <div class="hl-box red">
+        Ley 358/1997 establece <strong>umbral de alerta al 80%</strong>. Norte de Santander alcanzó 68% (2022), La Guajira supera el 75%, limitando acceso a crédito para infraestructura hospitalaria adicional.
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell">
+          <div class="info-icon" style="background:#EAF2FC;color:var(--dnp-blue);">NS</div>
+          <div class="info-val">68%</div>
+          <div class="info-lbl">Norte de Santander<br><span style="color:var(--amber);font-weight:600;">Alerta media</span></div>
+        </div>
+        <div class="info-cell">
+          <div class="info-icon" style="background:var(--red-lt);color:var(--red);">LG</div>
+          <div class="info-val">&gt;75%</div>
+          <div class="info-lbl">La Guajira<br><span style="color:var(--red);font-weight:600;">Cerca de umbral</span></div>
+        </div>
+        <div class="info-cell">
+          <div class="info-icon" style="background:var(--amber-lt);color:var(--amber);">AR</div>
+          <div class="info-val">~62%</div>
+          <div class="info-lbl">Arauca<br><span style="color:var(--amber);font-weight:600;">Vigilancia</span></div>
+        </div>
+        <div class="info-cell">
+          <div class="info-icon" style="background:var(--green-lt);color:var(--green);">AN</div>
+          <div class="info-val">~45%</div>
+          <div class="info-lbl">Antioquia<br><span style="color:var(--green);font-weight:600;">Sostenible</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.5 Inflación en Servicios de Salud vs. IPC General</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px;">
+        La inflación en salud ha sido <strong>consistentemente superior</strong> al IPC general desde 2020. Entre 2021–2023, la inflación promedio anual en salud fue del <strong>9,8%</strong> frente a <strong>8,1%</strong> de inflación general. Esta brecha de 1,7 p.p. erosiona el poder adquisitivo de la UPC.
+      </p>
+      <div class="chart-wrap" style="height:300px;"><canvas id="chartInflacion"></canvas></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: DANE – IPC dic 2024 por divisiones de gasto. Banco de la República.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 4: DEPARTAMENTOS ═══════════════ -->
+  <section id="sec-departamentos" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Análisis Territorial Diferenciado</div>
+      <h1>Impacto por departamento de frontera</h1>
+      <p>Cada departamento presenta un perfil distinto de presión migratoria, capacidad hospitalaria y resiliencia fiscal. Haga clic en una tarjeta para ver el detalle.</p>
+    </div>
+
+    <div class="dept-grid" id="deptGrid"></div>
+
+    <div class="card" id="dept-detail" style="min-height:200px;">
+      <p style="color:var(--text3);text-align:center;padding:30px;">Seleccione un departamento para ver el detalle de su análisis.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Comparativo regional: presión migratoria vs. capacidad fiscal</div>
+      <div class="chart-wrap" style="height:340px;"><canvas id="chartDeptComp"></canvas></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: elaboración propia con base en ADRES, DANE, Migración Colombia y CHIP–Min. Hacienda.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 5: EPS Y UPC ═══════════════ -->
+  <section id="sec-eps" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Salud Financiera del Sistema</div>
+      <h1>EPS, UPC y giro directo a IPS</h1>
+      <p>Análisis del cumplimiento de la UPC reconocida frente al giro directo aplicado, en EPS bajo medida de vigilancia especial (Decreto 489/2024).</p>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="showTab('tab-contrib', this)">Régimen Contributivo</button>
+      <button class="tab-btn" onclick="showTab('tab-subs', this)">Régimen Subsidiado</button>
+      <button class="tab-btn" onclick="showTab('tab-ranking', this)">Ranking de Cumplimiento</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-contrib">
+      <div class="card">
+        <div class="card-title">Régimen Contributivo · UPC vs. Giro Directo (enero–agosto 2024)</div>
+        <div class="card-subtitle">EPS en medida de vigilancia especial, intervención o que no cumplen indicador de patrimonio adecuado</div>
+        <div class="chart-wrap" style="height:380px;"><canvas id="chartEPSContrib"></canvas></div>
+        <div class="hl-box blue" style="margin-top:14px;">
+          <strong>Hallazgo:</strong> el giro directo total alcanza el <strong>50,9%</strong> de la UPC reconocida ($10,65 B sobre $20,94 B). EPS como <strong>Capresoca (80%)</strong>, <strong>Savia Salud (79,9%)</strong> y <strong>Famisanar (77,9%)</strong> muestran mayor cumplimiento. <strong>Mutual Ser (23,7%)</strong> y <strong>Dusakawi (0%)</strong> presentan brechas críticas.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-subs">
+      <div class="card">
+        <div class="card-title">Régimen Subsidiado · UPC vs. Giro Directo</div>
+        <div class="card-subtitle">EPS en medida de vigilancia especial – datos consolidados</div>
+        <div class="chart-wrap" style="height:380px;"><canvas id="chartEPSSubs"></canvas></div>
+        <div class="hl-box green" style="margin-top:14px;">
+          <strong>Régimen subsidiado:</strong> giro directo total del <strong>82,3%</strong> sobre UPC reconocida. Mejor desempeño que el contributivo. <strong>Asmet Salud (86,4%)</strong> y <strong>Emssanar (85,8%)</strong> lideran. El régimen subsidiado es el principal receptor de afiliaciones de migrantes con PPT.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-ranking">
+      <div class="card">
+        <div class="card-title">Ranking de Cumplimiento – Participación del Giro sobre la UPC</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>EPS</th><th>Régimen</th><th>UPC Reconocida ($B)</th><th>Giro Aplicado ($B)</th><th>% Participación</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><strong>Asmet Salud</strong></td><td>Subsidiado</td><td>$0,77</td><td>$0,66</td><td>86,4%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>2</td><td><strong>Emssanar</strong></td><td>Subsidiado</td><td>$0,90</td><td>$0,77</td><td>85,8%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>3</td><td><strong>Savia Salud</strong></td><td>Subsidiado</td><td>$0,87</td><td>$0,75</td><td>85,7%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>4</td><td><strong>Famisanar</strong></td><td>Subsidiado</td><td>$0,48</td><td>$0,40</td><td>83,5%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>5</td><td><strong>Capresoca</strong></td><td>Contributivo</td><td>$0,02</td><td>$0,01</td><td>80,0%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>6</td><td><strong>Savia Salud</strong></td><td>Contributivo</td><td>$0,12</td><td>$0,10</td><td>79,9%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>7</td><td><strong>Famisanar</strong></td><td>Contributivo</td><td>$2,10</td><td>$1,63</td><td>77,9%</td><td><span class="badge b-ok">Cumple</span></td></tr>
+              <tr><td>8</td><td><strong>Asmet Salud</strong></td><td>Contributivo</td><td>$0,06</td><td>$0,05</td><td>75,9%</td><td><span class="badge b-warn">Vigilancia</span></td></tr>
+              <tr><td>9</td><td><strong>Emssanar</strong></td><td>Contributivo</td><td>$0,11</td><td>$0,08</td><td>70,1%</td><td><span class="badge b-warn">Vigilancia</span></td></tr>
+              <tr><td>10</td><td><strong>Sanitas</strong></td><td>Contributivo</td><td>$5,09</td><td>$2,63</td><td>51,7%</td><td><span class="badge b-warn">Vigilancia</span></td></tr>
+              <tr><td>11</td><td><strong>Nueva EPS</strong></td><td>Contributivo</td><td>$6,95</td><td>$3,46</td><td>49,9%</td><td><span class="badge b-warn">Vigilancia</span></td></tr>
+              <tr><td>12</td><td><strong>Serv. Occidental Salud</strong></td><td>Contributivo</td><td>$0,69</td><td>$0,31</td><td>44,5%</td><td><span class="badge b-warn">Vigilancia</span></td></tr>
+              <tr><td>13</td><td><strong>Capital Salud</strong></td><td>Contributivo</td><td>$0,07</td><td>$0,03</td><td>43,0%</td><td><span class="badge b-danger">Crítico</span></td></tr>
+              <tr><td>14</td><td><strong>Suramericana</strong></td><td>Contributivo</td><td>$5,42</td><td>$2,28</td><td>42,1%</td><td><span class="badge b-danger">Crítico</span></td></tr>
+              <tr><td>15</td><td><strong>Comfachocó</strong></td><td>Contributivo</td><td>$0,01</td><td>$0,00</td><td>26,6%</td><td><span class="badge b-danger">Crítico</span></td></tr>
+              <tr><td>16</td><td><strong>Mutual Ser</strong></td><td>Contributivo</td><td>$0,29</td><td>$0,07</td><td>23,7%</td><td><span class="badge b-danger">Crítico</span></td></tr>
+              <tr><td>17</td><td><strong>Mallamás</strong></td><td>Contributivo</td><td>$0,02</td><td>$0,002</td><td>11,7%</td><td><span class="badge b-danger">Crítico</span></td></tr>
+              <tr><td>18</td><td><strong>Dusakawi</strong></td><td>Contributivo</td><td>$0,006</td><td>$0,000</td><td>0,0%</td><td><span class="badge b-danger">Sin giro</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;">Fuente: ADRES – Boletín lupa al giro, agosto 2024. Cifras en billones de pesos COP.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 6: ACTORES ═══════════════ -->
+  <section id="sec-actores" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Análisis del Problema</div>
+      <h1>Actores afectados y sus impactos</h1>
+      <p>Cinco grupos de actores enfrentan afectaciones diferenciadas por el crecimiento del gasto en salud asociado a migración.</p>
+    </div>
+
+    <div class="actor-grid">
+      <div class="actor-card i">
+        <div class="actor-title">🏥 IPS públicas de frontera</div>
+        <div class="actor-impact">Cartera hospitalaria y déficit operacional</div>
+        <div class="actor-desc">Absorben el costo de urgencias no financiadas. Su cartera vencida crece y deteriora su calificación para inversión. El Hospital Erasmo Meoz (Cúcuta) reportó ocupación del 114% en 2022.</div>
+      </div>
+      <div class="actor-card e">
+        <div class="actor-title">💼 EPS del régimen subsidiado</div>
+        <div class="actor-impact">Riesgo actuarial no incorporado en la UPC</div>
+        <div class="actor-desc">Atienden migrantes afiliados sin haber recibido UPC diferencial por su perfil epidemiológico (mayor morbilidad por baja prevención previa). La UPC actual no captura este riesgo.</div>
+      </div>
+      <div class="actor-card g">
+        <div class="actor-title">🏛️ Gobernaciones departamentales</div>
+        <div class="actor-impact">Presión fiscal sin transferencia adicional</div>
+        <div class="actor-desc">Financian con recursos propios o deuda parte de la atención, deteriorando su capacidad de inversión en otros sectores (agua, saneamiento, educación). El SGP no incorpora población migrante en sus fórmulas.</div>
+      </div>
+      <div class="actor-card u">
+        <div class="actor-title">👥 Usuarios colombianos del sistema</div>
+        <div class="actor-impact">Congestión y reducción de calidad del servicio</div>
+        <div class="actor-desc">La sobredemanda hospitalaria en zonas de frontera reduce la calidad y oportunidad de atención para la población local, generando externalidades negativas y tensiones sociales.</div>
+      </div>
+      <div class="actor-card m">
+        <div class="actor-title">🌍 Población migrante</div>
+        <div class="actor-impact">Acceso limitado, tardío y sin continuidad</div>
+        <div class="actor-desc">Acceden principalmente por urgencias, sin servicios preventivos, crónicos o de salud mental. Esto agrava su morbilidad y eleva el costo por atención. Aplica a venezolanos, ecuatorianos en tránsito y retornados colombianos.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔍 Causas estructurales del problema</div>
+      <div class="two-col">
+        <div>
+          <div class="hl-box">
+            <strong>2.1.1 Atención sin afiliación previa</strong><br>
+            El Art. 49 C.P. obliga atención de urgencias sin financiación previa cuando el paciente es migrante irregular. El gasto queda como cartera de difícil cobro.
+          </div>
+          <div class="hl-box blue">
+            <strong>2.1.2 Acceso limitado al contributivo</strong><br>
+            El PPT (2021) regulariza permanencia, pero la afiliación contributiva requiere contrato formal. <strong>Informalidad del 73%</strong> entre trabajadores migrantes en 2023.
+          </div>
+        </div>
+        <div>
+          <div class="hl-box">
+            <strong>2.1.3 Concentración territorial</strong><br>
+            <strong>62%</strong> de migrantes venezolanos en 5 departamentos. Hospital Erasmo Meoz en Cúcuta concentra el 43% de urgencias migrantes en Norte de Santander.
+          </div>
+          <div class="hl-box red">
+            <strong>2.1.4 Sin mecanismo de compensación</strong><br>
+            El Sistema General de Participaciones (SGP) se calcula con base en población colombiana registrada, <em>sin incorporar</em> demanda migrante. Déficit estructural.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 7: CROWDING-OUT ═══════════════ -->
+  <section id="sec-crowding" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Consecuencias Fiscales</div>
+      <h1>Crowding-Out fiscal y endeudamiento territorial</h1>
+      <p>El aumento no planificado del gasto en salud desplaza inversión en otros sectores y genera ciclos de endeudamiento informal con tasas implícitas elevadas.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Caso testigo: Norte de Santander (2019–2022)</div>
+      <div class="hl-box red">
+        Reducción de inversión en <strong>agua potable y saneamiento del 14% real</strong> mientras el gasto en salud creció <strong>28%</strong>. El aumento no planificado desplaza inversión social en sectores complementarios.
+      </div>
+      <div class="flow-box">
+        <div class="flow-node red-n">Urgencias no financiadas</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node red-n">Déficit operacional IPS</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node gold-n">Endeudamiento informal</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node red-n">Mayor costo financiero</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node red-n">Crowding-out inversión</div>
+      </div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:14px;">
+        Hospitales públicos de frontera recurren a mecanismos de deuda informal (cesión de cartera, anticipos de proveedores) con <strong>tasas implícitas superiores al crédito formal</strong>, generando un círculo vicioso. El efecto agregado es una transferencia implícita de carga fiscal desde el nivel nacional hacia el nivel territorial, erosionando la autonomía fiscal de los departamentos.
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📉 Crowding-out sectorial en Norte de Santander</div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartCrowding"></canvas></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: FUT – CHIP, Min. Hacienda. Variación real 2019–2022.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Estructura de financiación del déficit</div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartDeficit"></canvas></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;">Fuente: Estimación propia con base en cartera hospitalaria 2022.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 8: POLÍTICA FCSF ═══════════════ -->
+  <section id="sec-politica" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Propuesta de Política Económica</div>
+      <h1>Fondo de Compensación Fiscal Sanitaria (FCSF)</h1>
+      <p>Intervención mixta articulada en tres componentes complementarios: <strong>fiscal</strong>, <strong>regulatorio</strong> y de <strong>cooperación internacional</strong>.</p>
+    </div>
+
+    <div class="comp-grid">
+      <div class="comp-card c1">
+        <div class="comp-num">01</div>
+        <div class="comp-tag">Componente Fiscal</div>
+        <div class="comp-title">Fondo FCSF</div>
+        <div class="comp-desc">Fondo especial con personería jurídica administrado por DNP, Min. Salud y ADRES. Transfiere recursos en función del <strong>Índice de Presión Migratoria Sanitaria (IPMS)</strong>.</div>
+        <div class="comp-highlight">💰 $800.000 millones COP / año · 1,7% presupuesto ADRES</div>
+      </div>
+      <div class="comp-card c2">
+        <div class="comp-num">02</div>
+        <div class="comp-tag">Componente Regulatorio</div>
+        <div class="comp-title">Afiliación Temporal Migrante (ATM)</div>
+        <div class="comp-desc">Reforma al Decreto 780/2016. Migrantes con PPT se afilian al subsidiado <strong>sin requisito de cotización previa</strong>, períodos renovables de 6 meses. Plan básico con atención primaria.</div>
+        <div class="comp-highlight">🩺 1,2 M migrantes elegibles · Cada $1 invertido evita $3–5 en urgencias</div>
+      </div>
+      <div class="comp-card c3">
+        <div class="comp-num">03</div>
+        <div class="comp-tag">Cooperación Internacional</div>
+        <div class="comp-title">Blended Finance</div>
+        <div class="comp-desc">Negociación con <strong>BID, Banco Mundial y ACNUR</strong>: créditos concesionales condicionados al IPMS, donaciones para fortalecimiento institucional y asistencia técnica.</div>
+        <div class="comp-highlight">🌐 Aporte: 30–40% del FCSF en fase inicial</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧩 Índice de Presión Migratoria Sanitaria (IPMS) – Fórmula</div>
+      <div class="hl-box blue">
+        <strong>IPMS<sub>dpto</sub> = α · MS + β · UNF + γ · GC</strong><br>
+        <span style="font-size:11.5px;">Donde:<br>
+        · <strong>MS</strong> = Número de migrantes sin aseguramiento / total migrantes en el departamento<br>
+        · <strong>UNF</strong> = Tasa de urgencias no financiadas / total urgencias<br>
+        · <strong>GC</strong> = Razón gasto en salud / capacidad instalada<br>
+        · <strong>α, β, γ</strong> = ponderadores definidos por CONPES (suma = 1)</span>
+      </div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:12px;">
+        El IPMS se calcula <strong>anualmente</strong> y determina la asignación de recursos del FCSF a cada departamento. Operaría como una fórmula compensatoria similar al SGP, pero específica para presión migratoria sanitaria.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏛️ Quién ejecuta la política · Matriz institucional</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Institución</th><th>Rol</th><th>Instrumento principal</th></tr></thead>
+          <tbody>
+            <tr><td><strong>DNP</strong></td><td>Coordinación y diseño del IPMS</td><td>CONPES, decreto reglamentario, sistema de seguimiento</td></tr>
+            <tr><td><strong>Min. Salud / ADRES</strong></td><td>Operación del FCSF y afiliación ATM</td><td>Resolución ministerial, contrato gestión EPS, giro directo a IPS</td></tr>
+            <tr><td><strong>Min. Hacienda</strong></td><td>Financiación PGN del FCSF</td><td>Apropiación presupuestal, Marco Fiscal de Mediano Plazo</td></tr>
+            <tr><td><strong>Gobernaciones</strong></td><td>Ejecución territorial y reporte</td><td>Contratos de gestión, red hospitalaria pública</td></tr>
+            <tr><td><strong>BID / BM / ACNUR</strong></td><td>Cooperación técnica y financiera</td><td>Préstamos concesionales, donaciones, asistencia técnica</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 9: SIMULADOR ═══════════════ -->
+  <section id="sec-simulador" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Herramienta Interactiva</div>
+      <h1>Simulador del Fondo FCSF</h1>
+      <p>Ajuste los parámetros clave de la política propuesta y observe los efectos esperados en tiempo real. Modelo simplificado con fines didácticos.</p>
+    </div>
+
+    <div class="sim-box">
+      <div class="card-title">⚙️ Parámetros de la política FCSF</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:18px;">Mueva los controles para simular distintos escenarios de implementación.</p>
+
+      <div class="sim-control">
+        <label>💰 Monto anual del fondo FCSF (miles de millones COP) <span id="vMonto">800</span></label>
+        <input type="range" class="sim-slider" id="sMonto" min="200" max="2000" step="50" value="800">
+      </div>
+
+      <div class="sim-control">
+        <label>🩺 Cobertura ATM (migrantes con PPT, miles) <span id="vCobertura">1.200</span></label>
+        <input type="range" class="sim-slider" id="sCobertura" min="200" max="2000" step="50" value="1200">
+      </div>
+
+      <div class="sim-control">
+        <label>🌐 % financiado por cooperación internacional <span id="vCoop">35%</span></label>
+        <input type="range" class="sim-slider" id="sCoop" min="0" max="60" step="5" value="35">
+      </div>
+
+      <div class="sim-control">
+        <label>📅 Horizonte de implementación (años) <span id="vAnos">5</span></label>
+        <input type="range" class="sim-slider" id="sAnos" min="1" max="10" step="1" value="5">
+      </div>
+
+      <div class="sim-result-grid">
+        <div class="sim-result">
+          <div class="sim-result-label">Aporte PGN anual</div>
+          <div class="sim-result-value" id="rPGN">$520</div>
+          <div class="sim-result-sub">miles de millones COP</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-label">Costo per cápita ATM</div>
+          <div class="sim-result-value" id="rPerCapita">$667K</div>
+          <div class="sim-result-sub">COP / migrante / año</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-label">% del PIB</div>
+          <div class="sim-result-value" id="rPIB">0,067%</div>
+          <div class="sim-result-sub">Sobre PIB 2024 ($1.200 B)</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-label">Ahorro estimado urgencias</div>
+          <div class="sim-result-value" id="rAhorro">$2.400</div>
+          <div class="sim-result-sub">Miles de mill. (5 años)</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-label">Reducción cartera IPS</div>
+          <div class="sim-result-value" id="rCartera">-38%</div>
+          <div class="sim-result-sub">En IPS de frontera</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-label">Ratio costo-beneficio</div>
+          <div class="sim-result-value" id="rRatio">3,0x</div>
+          <div class="sim-result-sub">Por cada $1 invertido</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Proyección del efecto temporal del FCSF</div>
+      <div class="chart-wrap" style="height:320px;"><canvas id="chartSim"></canvas></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">Proyección dinámica basada en parámetros del simulador. Modelo lineal didáctico.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 10: EFECTOS ═══════════════ -->
+  <section id="sec-efectos" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Análisis Prospectivo</div>
+      <h1>Efectos esperados de la política</h1>
+      <p>Evaluación de resultados en horizontes de corto (1 año) y largo plazo (5 años), incluyendo beneficios, riesgos y limitaciones.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">⏱️ Corto Plazo (1 año)</div>
+        <div class="timeline">
+          <div class="tl-item green">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Reducción déficit operacional IPS</div>
+            <div class="tl-body"><strong>35–45%</strong> menos déficit en IPS públicas de frontera vía transferencias directas del FCSF.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Afiliación ATM masiva</div>
+            <div class="tl-body">Inicio del proceso para <strong>1,2 millones</strong> de migrantes elegibles con PPT.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Desaceleración cartera vencida</div>
+            <div class="tl-body">Especialmente en Norte de Santander y La Guajira.</div>
+          </div>
+          <div class="tl-item gold">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Fortalecimiento RIPS</div>
+            <div class="tl-body">Mejor captura de atenciones a migrantes en el sistema de información.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 Largo Plazo (5 años)</div>
+        <div class="timeline">
+          <div class="tl-item green">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Cambio de patrón de atención</div>
+            <div class="tl-body">Urgencias bajan del <strong>78% al 40–45%</strong> del total a migrantes.</div>
+          </div>
+          <div class="tl-item green">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Estabilización cartera</div>
+            <div class="tl-body">Cartera hospitalaria vencida <strong>&lt;20%</strong> en IPS de frontera.</div>
+          </div>
+          <div class="tl-item gold">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Mejora desempeño fiscal</div>
+            <div class="tl-body">Índice de Desempeño Fiscal departamental sube en Norte de Santander, La Guajira y Arauca.</div>
+          </div>
+          <div class="tl-item gold">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Fin del crowding-out</div>
+            <div class="tl-body">Liberación de recursos territoriales para agua, saneamiento y educación.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">UPC diferencial técnica</div>
+            <div class="tl-body">Datos robustos permiten ajuste de UPC con base epidemiológica real.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Beneficios, Riesgos y Limitaciones</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>✅ Beneficios</th><th>⚠️ Riesgos</th><th>🔒 Limitaciones</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Reduce inequidad en acceso a salud para migrantes</td>
+              <td>Riesgo moral: la ATM puede incentivar migración adicional</td>
+              <td>Depende de la voluntad política del Gobierno Nacional</td>
+            </tr>
+            <tr>
+              <td>Estabiliza fiscalmente las IPS de frontera</td>
+              <td>Captura institucional del FCSF por actores políticos locales</td>
+              <td>La informalidad laboral limita afiliación contributiva de largo plazo</td>
+            </tr>
+            <tr>
+              <td>Mejora eficiencia: atención primaria vs. urgencias</td>
+              <td>Tensiones si se percibe desvío de recursos hacia migrantes</td>
+              <td>Requiere fortalecimiento del RIPS (subregistro actual)</td>
+            </tr>
+            <tr>
+              <td>Genera datos para política basada en evidencia</td>
+              <td>Dependencia de cooperación internacional crea volatilidad</td>
+              <td>La reforma reglamentaria requiere consenso interministerial</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏛️ Viabilidad política y fiscal</div>
+      <div class="two-col">
+        <div class="hl-box green">
+          <strong>Viabilidad política: MODERADA–ALTA</strong><br>
+          El Gobierno Nacional ha demostrado voluntad mediante el PPT (2021) y el Estatuto Temporal. El FCSF se alinea con esta trayectoria y puede operacionalizarse mediante <strong>CONPES de segunda generación</strong>, sin reforma legislativa en su primera fase.
+        </div>
+        <div class="hl-box blue">
+          <strong>Viabilidad fiscal: ALTA</strong><br>
+          Costo inicial de $800.000 millones = <strong>0,04% del PIB</strong> colombiano (PIB 2024 ≈ $1.200 B). Manejable dentro del MFMP. La <strong>Ley 2155/2021</strong> (regla fiscal) permite flexibilidad para gastos por emergencias humanitarias.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 11: DAX ═══════════════ -->
+  <section id="sec-dax" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Anexo Técnico</div>
+      <h1>Medidas DAX para Power BI</h1>
+      <p>Las siguientes medidas alimentarían un dashboard real de Power BI con datos de SISPRO, ADRES, DANE y CHIP. Asume tablas: <code>Atenciones</code>, <code>Costos</code>, <code>UPC</code>, <code>Migrantes</code>, <code>Presupuesto</code>.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DAX 1 · Costo Per Cápita de Atención a Migrantes</div>
+      <p style="font-size:12px;color:var(--text2);font-style:italic;">Propósito: calcula cuánto cuesta en promedio atender a cada migrante por año y departamento.</p>
+      <div class="code-block">
+<span class="var">Costo Per Capita Migrantes</span> = <span class="kw">DIVIDE</span>(
+    <span class="kw">CALCULATE</span>(
+        <span class="kw">SUM</span>(Costos[Valor_COP]),
+        Atenciones[Tipo_Poblacion] = <span class="str">"Migrante"</span>
+    ),
+    <span class="kw">CALCULATE</span>(
+        <span class="kw">SUM</span>(Migrantes[Total_Migrantes])
+    ),
+    0
+)
+      </div>
+      <div class="hl-box">
+        <strong>Interpretación:</strong> Un valor creciente indica mayor carga financiera por migrante. Comparar entre departamentos permite identificar territorios con atención más costosa, generalmente los que atienden más urgencias y menos prevención.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DAX 2 · Ratio Urgencias vs. Consulta Externa (Migrantes)</div>
+      <p style="font-size:12px;color:var(--text2);font-style:italic;">Propósito: cuantifica el desequilibrio entre atención curativa y preventiva para migrantes.</p>
+      <div class="code-block">
+<span class="var">Ratio Urgencias vs Prevencion</span> = <span class="kw">DIVIDE</span>(
+    <span class="kw">CALCULATE</span>(
+        <span class="kw">SUM</span>(Costos[Valor_COP]),
+        Atenciones[Tipo_Servicio] = <span class="str">"Urgencias"</span>,
+        Atenciones[Tipo_Poblacion] = <span class="str">"Migrante"</span>
+    ),
+    <span class="kw">CALCULATE</span>(
+        <span class="kw">SUM</span>(Costos[Valor_COP]),
+        Atenciones[Tipo_Servicio] = <span class="str">"Consulta_Externa"</span>,
+        Atenciones[Tipo_Poblacion] = <span class="str">"Migrante"</span>
+    ),
+    0
+)
+      </div>
+      <div class="hl-box">
+        <strong>Interpretación:</strong> Un ratio &gt; 3 indica que el sistema atiende migrantes principalmente por urgencias, señal de ausencia de atención primaria. Un ratio ideal estaría por debajo de 1,5.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DAX 3 · Presión Fiscal Sanitaria por Departamento</div>
+      <p style="font-size:12px;color:var(--text2);font-style:italic;">Propósito: mide qué proporción del presupuesto territorial se destina a salud.</p>
+      <div class="code-block">
+<span class="var">Presion Fiscal Sanitaria</span> = <span class="kw">DIVIDE</span>(
+    <span class="kw">SUM</span>(Presupuesto[Gasto_Salud_COP]),
+    <span class="kw">SUM</span>(Presupuesto[Gasto_Total_COP]),
+    0
+) * 100
+      </div>
+      <div class="hl-box">
+        <strong>Interpretación:</strong> Valores superiores al <strong>35%</strong> indican presión severa. Cruzar este indicador con el % de migrantes sobre población total permite inferir causalidad de la presión.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DAX 4 · Brecha UPC: Recursos Girados vs. Costo Real</div>
+      <p style="font-size:12px;color:var(--text2);font-style:italic;">Propósito: identifica si la UPC reconocida es insuficiente para cubrir el costo efectivo de atención a migrantes.</p>
+      <div class="code-block">
+<span class="var">Brecha UPC</span> = <span class="kw">SUM</span>(UPC[UPC_Girada_COP]) 
+              - <span class="kw">SUM</span>(Costos[Costo_Total_Migrante_COP])
+      </div>
+      <div class="hl-box red">
+        <strong>Interpretación:</strong> Valores <strong>negativos</strong> indican que la UPC es insuficiente. Esta brecha es la que se convierte en cartera hospitalaria vencida o pasivos de las EPS.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Tipos de gráfico recomendados por variable</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Variable / Medida</th><th>Tipo de gráfico</th><th>Patrón a buscar</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Costo per cápita por dpto.</td><td>Mapa coroplético</td><td>¿Frontera concentra mayores costos?</td></tr>
+            <tr><td>2</td><td>Evolución gasto migrante 2018–2024</td><td>Línea temporal</td><td>¿Gasto crece más rápido que UPC?</td></tr>
+            <tr><td>3</td><td>Ratio urgencias vs. consulta</td><td>Barras apiladas 100%</td><td>¿Más migración = más urgencias?</td></tr>
+            <tr><td>4</td><td>Flujo migrante vs. cartera vencida</td><td>Scatter plot</td><td>¿Existe relación positiva?</td></tr>
+            <tr><td>5</td><td>Presión fiscal vs. IPM</td><td>Scatter plot</td><td>¿Dptos. pobres = más presionados?</td></tr>
+            <tr><td>6</td><td>Brecha UPC por dpto. y año</td><td>Barras con línea cero</td><td>Barras &lt; 0 = UPC insuficiente</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 12: FUENTES ═══════════════ -->
+  <section id="sec-fuentes" class="section">
+    <div class="section-header">
+      <div class="eyebrow">Anexo de Fuentes</div>
+      <h1>Fuentes oficiales y referencias APA</h1>
+      <p>Fuentes oficiales con datos abiertos disponibles para descarga directa, y referencias bibliográficas en formato APA 7.ª edición.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔗 Fuentes de datos oficiales (descargables)</div>
+      <div class="src-list">
+        <a class="src-link" href="https://www.adres.gov.co/nuestra-entidad/datos-abiertos" target="_blank" rel="noopener">
+          <div class="src-icon">1</div>
+          <div><strong>ADRES – Datos Abiertos</strong> · Pagos por IPS, UPC por régimen y departamento (CSV/Excel)</div>
+        </a>
+        <a class="src-link" href="https://www.sispro.gov.co/central/Pages/inicio.aspx" target="_blank" rel="noopener">
+          <div class="src-icon">2</div>
+          <div><strong>SISPRO – Min. Salud</strong> · RIPS: atenciones por dpto., régimen y tipo de servicio (Excel/CSV)</div>
+        </a>
+        <a class="src-link" href="https://www.migracioncolombia.gov.co/estadisticas" target="_blank" rel="noopener">
+          <div class="src-icon">3</div>
+          <div><strong>Migración Colombia</strong> · Flujos migratorios por puesto de control y dpto. (Excel)</div>
+        </a>
+        <a class="src-link" href="https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo" target="_blank" rel="noopener">
+          <div class="src-icon">4</div>
+          <div><strong>DANE – GEIH</strong> · Tasa de informalidad y desempleo por ciudad y trimestre (CSV)</div>
+        </a>
+        <a class="src-link" href="https://www.chip.gov.co/schip_rt/index.jsf" target="_blank" rel="noopener">
+          <div class="src-icon">5</div>
+          <div><strong>CHIP – Min. Hacienda</strong> · FUT: ingresos, gastos y deuda territorial (Excel)</div>
+        </a>
+        <a class="src-link" href="https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-y-desigualdad/pobreza-monetaria-y-multidimensional-en-colombia" target="_blank" rel="noopener">
+          <div class="src-icon">6</div>
+          <div><strong>DANE – Pobreza</strong> · IPM y pobreza monetaria por departamento</div>
+        </a>
+        <a class="src-link" href="https://www.banrep.gov.co/es/estadisticas/indice-precios-consumidor-ipc" target="_blank" rel="noopener">
+          <div class="src-icon">7</div>
+          <div><strong>Banco de la República</strong> · IPC por componentes – informe política monetaria</div>
+        </a>
+        <a class="src-link" href="https://www.dnp.gov.co/programas/desarrollo-territorial/Paginas/Finanzas-Publicas-Territoriales.aspx" target="_blank" rel="noopener">
+          <div class="src-icon">8</div>
+          <div><strong>DNP</strong> · Desempeño fiscal departamental y municipal</div>
+        </a>
+        <a class="src-link" href="https://projects.worldbank.org/en/projects-operations/project-detail/P171752" target="_blank" rel="noopener">
+          <div class="src-icon">9</div>
+          <div><strong>Banco Mundial</strong> · Proyecto P171752: respuesta a crisis migratoria en Colombia</div>
+        </a>
+        <a class="src-link" href="https://www.acnur.org/es/paises/colombia" target="_blank" rel="noopener">
+          <div class="src-icon">10</div>
+          <div><strong>ACNUR Colombia</strong> · Respuesta a la situación de Venezuela</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📚 Referencias bibliográficas (APA 7.ª ed.)</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;">
+        <p style="margin-bottom:10px;"><strong>ADRES.</strong> (2023). <em>Datos abiertos: pagos y giros al sistema de salud.</em> Administradora de los Recursos del Sistema General de Seguridad Social en Salud.</p>
+        <p style="margin-bottom:10px;"><strong>Banco de la República de Colombia.</strong> (2024). <em>Índice de precios al consumidor (IPC) – Series estadísticas.</em></p>
+        <p style="margin-bottom:10px;"><strong>Banco Interamericano de Desarrollo [BID].</strong> (2023). <em>Migración venezolana: impacto económico y respuesta de política en Colombia.</em> Publicaciones del BID.</p>
+        <p style="margin-bottom:10px;"><strong>Banco Mundial.</strong> (2022). <em>Proyecto de respuesta a la crisis migratoria venezolana en Colombia (P171752).</em> Banco Internacional de Reconstrucción y Fomento.</p>
+        <p style="margin-bottom:10px;"><strong>DANE.</strong> (2023). <em>Gran Encuesta Integrada de Hogares (GEIH): mercado laboral.</em></p>
+        <p style="margin-bottom:10px;"><strong>DANE.</strong> (2024). <em>Pobreza monetaria y multidimensional en Colombia.</em></p>
+        <p style="margin-bottom:10px;"><strong>DNP.</strong> (2023). <em>Desempeño fiscal departamental y municipal.</em> Departamento Nacional de Planeación.</p>
+        <p style="margin-bottom:10px;"><strong>Migración Colombia.</strong> (2024). <em>Estadísticas migratorias: flujos, regularización y distribución territorial.</em></p>
+        <p style="margin-bottom:10px;"><strong>Ministerio de Hacienda y Crédito Público.</strong> (2023). <em>Formulario Único Territorial (FUT): desempeño fiscal territorial.</em> CHIP.</p>
+        <p style="margin-bottom:10px;"><strong>Ministerio de Salud y Protección Social.</strong> (2023). <em>SISPRO – RIPS.</em></p>
+        <p style="margin-bottom:10px;"><strong>ACNUR.</strong> (2024). <em>Respuesta a la situación de Venezuela en Colombia.</em> Alto Comisionado de las Naciones Unidas para los Refugiados.</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg, var(--dnp-dark) 0%, var(--dnp-navy) 100%);color:#fff;border:none;">
+      <div style="text-align:center;padding:20px 0;">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px;">Gracias por su atención</div>
+        <p style="font-size:13px;opacity:.8;max-width:560px;margin:0 auto 16px;">Equipo de investigación · Macroeconomía · ESAP 2025</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+          <span class="hero-pill">Diana C. Benítez</span>
+          <span class="hero-pill">Guillermo A. Bartolo</span>
+          <span class="hero-pill">Luis F. Martínez</span>
+          <span class="hero-pill">Lina M. Grueso</span>
+          <span class="hero-pill">Yenny Mendoza A.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script>
+/* ─── NAVIGATION ─── */
+const sectionTitles = {
+  inicio: 'Portada y Equipo',
+  contexto: 'Contexto y Marco Normativo',
+  macro: 'Diagnóstico Macroeconómico',
+  departamentos: 'Análisis por Departamentos',
+  eps: 'EPS, UPC y Giro Directo',
+  actores: 'Actores Afectados',
+  crowding: 'Crowding-Out Fiscal',
+  politica: 'Propuesta de Política FCSF',
+  simulador: 'Simulador Interactivo FCSF',
+  efectos: 'Efectos Esperados',
+  dax: 'Medidas DAX para Power BI',
+  fuentes: 'Fuentes y Referencias'
+};
+
+function showSection(id, navEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = sectionTitles[id] || id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+  // Lazy-render charts that depend on visible canvas
+  setTimeout(() => initSectionCharts(id), 50);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function showTab(tabId, btnEl) {
+  const parent = btnEl.parentElement;
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  parent.parentElement.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  // Re-render charts in case they were hidden
+  setTimeout(() => {
+    if (window.chartEPSContrib) window.chartEPSContrib.resize();
+    if (window.chartEPSSubs) window.chartEPSSubs.resize();
+  }, 100);
+}
+
+/* ─── DEPARTAMENTOS ─── */
+const deptData = {
+  norte: {
+    name: 'Norte de Santander',
+    loc: 'Cúcuta · Frontera Venezuela',
+    stats: [
+      { v: '$842K', l: 'Gasto/hab' },
+      { v: '18,4%', l: 'Urg. migrantes' },
+      { v: '34,2%', l: 'Cartera vencida' }
+    ],
+    color: 'var(--dnp-mid)',
+    detail: `
+      <div class="card-title">📍 Norte de Santander · Mayor impacto absoluto</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">
+        Es el departamento con <strong>mayor impacto absoluto</strong> por la presencia del paso fronterizo de Cúcuta–San Antonio del Táchira. El <strong>Hospital Erasmo Meoz</strong>, único hospital de cuarto nivel en el departamento, concentra el <strong>43%</strong> de las urgencias de migrantes.
+      </p>
+      <div class="hl-box red" style="margin-top:14px;">
+        🚨 <strong>Cartera hospitalaria vencida:</strong> supera los <strong>$180.000 millones de pesos</strong> (2022). Se estima que el <strong>22%</strong> corresponde a atenciones a migrantes sin aseguramiento.
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell"><div class="info-val">114%</div><div class="info-lbl">Ocupación H. Erasmo Meoz</div></div>
+        <div class="info-cell"><div class="info-val">17,2%</div><div class="info-lbl">Desempleo Cúcuta</div></div>
+        <div class="info-cell"><div class="info-val">27,4%</div><div class="info-lbl">IPM 2022</div></div>
+        <div class="info-cell"><div class="info-val">68%</div><div class="info-lbl">Deuda/umbral L.358</div></div>
+      </div>`
+  },
+  guajira: {
+    name: 'La Guajira',
+    loc: 'Maicao · Frontera Venezuela',
+    stats: [
+      { v: '$611K', l: 'Gasto/hab' },
+      { v: '22,1%', l: 'Urg. migrantes' },
+      { v: '41,7%', l: 'Cartera vencida' }
+    ],
+    color: 'var(--red)',
+    detail: `
+      <div class="card-title">📍 La Guajira · El departamento más vulnerable</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">
+        Es el departamento <strong>más vulnerable</strong> por su condición de pobreza estructural preexistente. El BID estima que La Guajira gasta el <strong>4,8% de su presupuesto departamental</strong> en atención a migrantes, sin recibir transferencias compensatorias equivalentes.
+      </p>
+      <div class="hl-box red" style="margin-top:14px;">
+        🚨 La llegada de <strong>migrantes wayúu venezolanos</strong> y población en tránsito ha <strong>colapsado los hospitales</strong> de Maicao y Riohacha. Pobreza monetaria del 67,3% (la más alta del país).
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell"><div class="info-val">4,8%</div><div class="info-lbl">% Ppto en migrantes</div></div>
+        <div class="info-cell"><div class="info-val">16,8%</div><div class="info-lbl">Desempleo Riohacha</div></div>
+        <div class="info-cell"><div class="info-val">53,6%</div><div class="info-lbl">IPM 2022</div></div>
+        <div class="info-cell"><div class="info-val">&gt;75%</div><div class="info-lbl">Deuda/umbral L.358</div></div>
+      </div>`
+  },
+  arauca: {
+    name: 'Arauca',
+    loc: 'Frontera oriental Venezuela',
+    stats: [
+      { v: '$535K', l: 'Gasto/hab' },
+      { v: '15,9%', l: 'Urg. migrantes' },
+      { v: '29,8%', l: 'Cartera vencida' }
+    ],
+    color: 'var(--amber)',
+    detail: `
+      <div class="card-title">📍 Arauca · Capacidad hospitalaria reducida</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">
+        Arauca presenta una <strong>situación mixta</strong>: el volumen de migrantes es menor, pero la capacidad hospitalaria es muy reducida (un solo hospital de segundo nivel como referencia departamental).
+      </p>
+      <div class="hl-box" style="margin-top:14px;">
+        ⚕️ El <strong>retorno masivo de colombianos</strong> desde Venezuela agrega una dimensión específica: los retornados llegan frecuentemente con enfermedades crónicas no tratadas que elevan el costo por evento.
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell"><div class="info-val">1</div><div class="info-lbl">Hospital 2do nivel</div></div>
+        <div class="info-cell"><div class="info-val">14,1%</div><div class="info-lbl">Desempleo Arauca</div></div>
+        <div class="info-cell"><div class="info-val">31,2%</div><div class="info-lbl">IPM 2022</div></div>
+        <div class="info-cell"><div class="info-val">~62%</div><div class="info-lbl">Deuda/umbral L.358</div></div>
+      </div>`
+  },
+  antioquia: {
+    name: 'Antioquia',
+    loc: 'Medellín · Destino final',
+    stats: [
+      { v: '$978K', l: 'Gasto/hab' },
+      { v: '9,6%', l: 'Urg. migrantes' },
+      { v: '18,3%', l: 'Cartera vencida' }
+    ],
+    color: 'var(--green)',
+    detail: `
+      <div class="card-title">📍 Antioquia · Sistema robusto, destino final</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">
+        Antioquia tiene el <strong>sistema de salud más robusto</strong> de los cuatro departamentos analizados, pero recibe flujos migratorios principalmente como <strong>destino final</strong> (Medellín). El impacto se manifiesta en la red hospitalaria urbana.
+      </p>
+      <div class="hl-box green" style="margin-top:14px;">
+        ✅ El gasto per cápita en salud es más alto ($978K), pero la presión relativa sobre el sistema es <strong>menor</strong> que en La Guajira o Norte de Santander.
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell"><div class="info-val">$978K</div><div class="info-lbl">Gasto/hab (líder)</div></div>
+        <div class="info-cell"><div class="info-val">9,0%</div><div class="info-lbl">Desempleo Antioquia</div></div>
+        <div class="info-cell"><div class="info-val">14,8%</div><div class="info-lbl">IPM 2022</div></div>
+        <div class="info-cell"><div class="info-val">~45%</div><div class="info-lbl">Deuda/umbral L.358</div></div>
+      </div>`
+  }
+};
+
+function renderDeptGrid() {
+  const grid = document.getElementById('deptGrid');
+  if (!grid) return;
+  grid.innerHTML = Object.entries(deptData).map(([key, d]) => `
+    <div class="dept-card" data-key="${key}" onclick="selectDept('${key}')" style="border-left-color:${d.color};">
+      <div class="dept-name">${d.name}</div>
+      <div class="dept-loc">${d.loc}</div>
+      <div class="dept-stat">
+        ${d.stats.map(s => `<div class="stat-item"><div class="stat-v">${s.v}</div><div class="stat-l">${s.l}</div></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectDept(key) {
+  document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.dept-card[data-key="${key}"]`).classList.add('selected');
+  document.getElementById('dept-detail').innerHTML = deptData[key].detail;
+}
+
+/* ─── CHARTS ─── */
+const COLORS = {
+  dnp: '#1A4E8C', mid: '#2C6FC1', light: '#4B9FE8', sky: '#AAD4F6',
+  gold: '#C8943A', goldLt: '#F0C87A', red: '#C0392B', green: '#1A7A50',
+  amber: '#B7600A', purple: '#7F77DD'
+};
+Chart.defaults.font.family = "'Sora', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#3D5A80';
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+const chartsInitialized = {};
+
+function initSectionCharts(section) {
+  if (chartsInitialized[section]) return;
+
+  if (section === 'macro') {
+    // Desempleo
+    const ctx1 = document.getElementById('chartDesempleo');
+    if (ctx1) {
+      new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Cúcuta', 'Riohacha', 'Arauca', 'Medellín', 'Promedio Nacional'],
+          datasets: [{
+            label: 'Tasa de desempleo (%)',
+            data: [17.2, 16.8, 14.1, 9.8, 10.2],
+            backgroundColor: [COLORS.red, COLORS.red, COLORS.amber, COLORS.green, COLORS.dnp],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+    // Pobreza
+    const ctx2 = document.getElementById('chartPobreza');
+    if (ctx2) {
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['La Guajira', 'Arauca', 'Norte Stder.', 'Antioquia', 'Nacional'],
+          datasets: [
+            { label: 'IPM 2023 (%)', data: [42.6, 22.8, 20.5, 9.5, 12.1], backgroundColor: COLORS.dnp, borderRadius: 4 },
+            { label: 'IPM 2024 (%)', data: [39.3, 17.7, 15.2, 10.9, 11.5], backgroundColor: COLORS.gold, borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+    // Inflación
+    const ctx3 = document.getElementById('chartInflacion');
+    if (ctx3) {
+      new Chart(ctx3, {
+        type: 'line',
+        data: {
+          labels: ['2020', '2021', '2022', '2023', '2024'],
+          datasets: [
+            { label: 'IPC General (%)', data: [1.6, 5.6, 13.1, 9.3, 5.2], borderColor: COLORS.dnp, backgroundColor: 'rgba(26,78,140,.1)', tension: 0.35, fill: true, borderWidth: 2.5 },
+            { label: 'IPC Salud (%)', data: [4.9, 6.0, 10.2, 11.5, 9.5], borderColor: COLORS.red, backgroundColor: 'rgba(192,57,43,.1)', tension: 0.35, fill: true, borderWidth: 2.5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+    chartsInitialized.macro = true;
+  }
+
+  if (section === 'departamentos') {
+    renderDeptGrid();
+    selectDept('norte');
+    const ctx = document.getElementById('chartDeptComp');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Gasto/hab', '% Urg. migrantes', 'Cartera vencida', 'IPM', 'Desempleo', 'Deuda L.358'],
+          datasets: [
+            { label: 'Norte de Santander', data: [60, 75, 75, 55, 85, 75], borderColor: COLORS.mid, backgroundColor: 'rgba(44,111,193,.18)', borderWidth: 2 },
+            { label: 'La Guajira', data: [40, 90, 95, 100, 80, 90], borderColor: COLORS.red, backgroundColor: 'rgba(192,57,43,.18)', borderWidth: 2 },
+            { label: 'Arauca', data: [35, 65, 65, 65, 70, 70], borderColor: COLORS.amber, backgroundColor: 'rgba(183,96,10,.15)', borderWidth: 2 },
+            { label: 'Antioquia', data: [85, 40, 40, 30, 45, 50], borderColor: COLORS.green, backgroundColor: 'rgba(26,122,80,.15)', borderWidth: 2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20, display: false }, pointLabels: { font: { size: 11 } } } }
+        }
+      });
+    }
+    chartsInitialized.departamentos = true;
+  }
+
+  if (section === 'eps') {
+    // Régimen Contributivo
+    const ctxC = document.getElementById('chartEPSContrib');
+    if (ctxC) {
+      window.chartEPSContrib = new Chart(ctxC, {
+        type: 'bar',
+        data: {
+          labels: ['Capresoca', 'Savia Salud', 'Famisanar', 'Asmet Salud', 'Emssanar', 'Sanitas', 'Nueva EPS', 'Serv. Occ.', 'Capital S.', 'Suramericana', 'Comfachocó', 'Mutual ser', 'Mallamás', 'Dusakawi'],
+          datasets: [
+            { label: 'UPC Reconocida ($MM)', data: [16.6, 124.9, 2095.8, 63.4, 108.3, 5089.7, 6947.9, 689.1, 65.8, 5420.6, 5.3, 290.0, 18.3, 6.0].map(x=>x/100), backgroundColor: COLORS.dnp, borderRadius: 4 },
+            { label: 'Giro Directo Aplicado ($MM)', data: [13.2, 99.8, 1632.2, 48.2, 75.9, 2629.5, 3464.5, 306.9, 28.3, 2284.1, 1.4, 68.8, 2.1, 0.0].map(x=>x/100), backgroundColor: COLORS.gold, borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+          scales: { x: { ticks: { callback: v => '$' + v + 'B' } } },
+          plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': $' + c.parsed.x.toFixed(2) + 'B' } } }
+        }
+      });
+    }
+    // Régimen Subsidiado
+    const ctxS = document.getElementById('chartEPSSubs');
+    if (ctxS) {
+      window.chartEPSSubs = new Chart(ctxS, {
+        type: 'bar',
+        data: {
+          labels: ['Asmet Salud', 'Emssanar', 'Savia Salud', 'Famisanar', 'Capresoca', 'Sanitas', 'Nueva EPS', 'Serv. Occ.', 'Dusakawi'],
+          datasets: [
+            { label: '% Giro / UPC', data: [86.4, 85.8, 85.7, 83.5, 81.7, 80.1, 79.9, 79.9, 81.9], backgroundColor: ctx => {
+                const v = ctx.parsed?.y ?? ctx.raw;
+                if (v >= 85) return COLORS.green;
+                if (v >= 80) return COLORS.gold;
+                return COLORS.amber;
+              }, borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+    chartsInitialized.eps = true;
+  }
+
+  if (section === 'crowding') {
+    const ctxC = document.getElementById('chartCrowding');
+    if (ctxC) {
+      new Chart(ctxC, {
+        type: 'bar',
+        data: {
+          labels: ['Salud', 'Agua y Sanea.', 'Educación', 'Transporte', 'Vivienda'],
+          datasets: [{
+            label: 'Variación real 2019–2022 (%)',
+            data: [28, -14, -5, -8, -12],
+            backgroundColor: ctx => (ctx.raw >= 0 ? COLORS.red : COLORS.green),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+    const ctxD = document.getElementById('chartDeficit');
+    if (ctxD) {
+      new Chart(ctxD, {
+        type: 'doughnut',
+        data: {
+          labels: ['Cartera vencida', 'Deuda informal', 'Anticipos prov.', 'Reasignación dpto.'],
+          datasets: [{
+            data: [45, 22, 18, 15],
+            backgroundColor: [COLORS.red, COLORS.amber, COLORS.gold, COLORS.dnp]
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'right' } }
+        }
+      });
+    }
+    chartsInitialized.crowding = true;
+  }
+
+  if (section === 'simulador') {
+    renderSim();
+    chartsInitialized.simulador = true;
+  }
+}
+
+/* ─── SIMULADOR ─── */
+let simChart = null;
+function renderSim() {
+  const sMonto = document.getElementById('sMonto');
+  const sCobertura = document.getElementById('sCobertura');
+  const sCoop = document.getElementById('sCoop');
+  const sAnos = document.getElementById('sAnos');
+  if (!sMonto) return;
+
+  function calc() {
+    const monto = +sMonto.value;       // miles de millones COP
+    const cobertura = +sCobertura.value; // miles de migrantes
+    const coop = +sCoop.value;           // %
+    const anos = +sAnos.value;
+
+    const aportePGN = monto * (1 - coop/100);
+    const perCap = (monto * 1e9) / (cobertura * 1000); // COP por migrante
+    const pibPct = (monto / 1200000) * 100; // monto en miles mill / PIB en miles mill
+    const ahorroAnual = monto * 1.5; // ratio 1.5x ahorro anual
+    const ahorroTotal = ahorroAnual * anos;
+    const reduccionCartera = Math.min(60, 18 + (monto / 50));
+    const ratio = (ahorroAnual / monto).toFixed(1);
+
+    document.getElementById('vMonto').textContent = monto.toLocaleString('es-CO');
+    document.getElementById('vCobertura').textContent = cobertura.toLocaleString('es-CO');
+    document.getElementById('vCoop').textContent = coop + '%';
+    document.getElementById('vAnos').textContent = anos;
+
+    document.getElementById('rPGN').textContent = '$' + aportePGN.toFixed(0);
+    document.getElementById('rPerCapita').textContent = '$' + (perCap/1000).toFixed(0) + 'K';
+    document.getElementById('rPIB').textContent = pibPct.toFixed(3) + '%';
+    document.getElementById('rAhorro').textContent = '$' + Math.round(ahorroTotal).toLocaleString('es-CO');
+    document.getElementById('rCartera').textContent = '-' + reduccionCartera.toFixed(0) + '%';
+    document.getElementById('rRatio').textContent = ratio + 'x';
+
+    // chart
+    const labels = Array.from({length: anos}, (_, i) => 'Año ' + (i+1));
+    const inversion = Array.from({length: anos}, () => monto);
+    const ahorro = Array.from({length: anos}, (_, i) => monto * 1.5 * (0.4 + (i/anos) * 0.6));
+    const cobertProg = Array.from({length: anos}, (_, i) => cobertura * Math.min(1, 0.3 + (i+1)/anos));
+
+    if (!simChart) {
+      const ctx = document.getElementById('chartSim');
+      if (!ctx) return;
+      simChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Inversión FCSF (mil mill COP)', data: inversion, backgroundColor: COLORS.dnp, borderRadius: 5, yAxisID: 'y' },
+            { label: 'Ahorro acumulado urgencias (mil mill COP)', data: ahorro, backgroundColor: COLORS.green, borderRadius: 5, yAxisID: 'y' },
+            { type: 'line', label: 'Migrantes cubiertos ATM (miles)', data: cobertProg, borderColor: COLORS.gold, backgroundColor: 'rgba(200,148,58,.15)', borderWidth: 3, tension: 0.3, yAxisID: 'y1', fill: true }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, position: 'left', title: { display: true, text: 'Miles de millones COP', font: { size: 10 } } },
+            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Miles de migrantes', font: { size: 10 } } }
+          }
+        }
+      });
+    } else {
+      simChart.data.labels = labels;
+      simChart.data.datasets[0].data = inversion;
+      simChart.data.datasets[1].data = ahorro;
+      simChart.data.datasets[2].data = cobertProg;
+      simChart.update();
+    }
+  }
+
+  [sMonto, sCobertura, sCoop, sAnos].forEach(el => el.addEventListener('input', calc));
+  calc();
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Initial render
+  renderDeptGrid();
+});
+</script>
+
+</body>
+</html>
